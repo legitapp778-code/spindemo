@@ -221,16 +221,6 @@ async function loadSharedPageData() {
       wcBal.textContent = '₹' + Number(wallet.balancePaise / 100)
         .toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
-    const wcDep = document.querySelector('.wc-dep');
-    if (wcDep) {
-      wcDep.textContent = '₹' + Number((wallet.depositBalancePaise || 0) / 100)
-        .toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-    const wcWin = document.querySelector('.wc-win');
-    if (wcWin) {
-      wcWin.textContent = '₹' + Number((wallet.winningBalancePaise || 0) / 100)
-        .toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
     // Update STATE.balancePaise if STATE exists (game page)
     if (typeof STATE !== 'undefined') STATE.balancePaise = wallet.balancePaise;
   }
@@ -404,7 +394,7 @@ async function fetchUserStats() {
             const wRes = await apiFetch('/api/v1/wallet');
             if (wRes && wRes.ok) {
               const wData = await wRes.json();
-              if ((wData.balancePaise || 0) > 0 || (wData.depositBalancePaise || 0) > 0 || (wData.winningBalancePaise || 0) > 0) {
+              if ((wData.balancePaise || 0) > 0) {
                 showPopupAlert("Cannot delete account: Please withdraw or play your remaining funds first.", "Deletion Blocked", "🛑");
                 return;
               }
@@ -759,6 +749,52 @@ function renderBoard() {
         }
       }
     });
+  });
+
+  // Update Row Number Images (1-5 -> T, M, or TM based on selected rows)
+  const numImgs = document.querySelectorAll('.board__col--nums .row-num-img');
+  numImgs.forEach((img, idx) => {
+    const rowNum = idx + 1;
+    const totaHasBetOrAmount = (STATE.bets.tota && STATE.bets.tota.amount > 0) || (STATE.panelBetAmounts.tota > 0);
+    const activeTotaRow = totaHasBetOrAmount ? (STATE.selectedRows.tota || (STATE.bets.tota ? STATE.bets.tota.row : null)) : null;
+
+    const menaHasBetOrAmount = (STATE.bets.mena && STATE.bets.mena.amount > 0) || (STATE.panelBetAmounts.mena > 0);
+    const activeMenaRow = menaHasBetOrAmount ? (STATE.selectedRows.mena || (STATE.bets.mena ? STATE.bets.mena.row : null)) : null;
+    const isTota = activeTotaRow === rowNum;
+    const isMena = activeMenaRow === rowNum;
+
+    let targetSrc = `assets/${rowNum}.webp`;
+    if (isTota && isMena) {
+      targetSrc = 'assets/TM.webp';
+    } else if (isTota) {
+      targetSrc = 'assets/T.webp';
+    } else if (isMena) {
+      targetSrc = 'assets/M.webp';
+    }
+
+    if (img.getAttribute('src') !== targetSrc) {
+      if (img._fadeTimeout) clearTimeout(img._fadeTimeout);
+
+      // Smooth fade transition matching tile selection animation (0.3s ease-in-out)
+      img.style.opacity = '0';
+
+      img._fadeTimeout = setTimeout(() => {
+        img.setAttribute('src', targetSrc);
+        if (targetSrc.includes('T.webp') || targetSrc.includes('M.webp') || targetSrc.includes('TM.webp')) {
+          img.classList.add('is-badge');
+        } else {
+          img.classList.remove('is-badge');
+        }
+        img.style.opacity = '1';
+        img._fadeTimeout = null;
+      }, 150);
+    } else {
+      if (targetSrc.includes('T.webp') || targetSrc.includes('M.webp') || targetSrc.includes('TM.webp')) {
+        img.classList.add('is-badge');
+      } else {
+        img.classList.remove('is-badge');
+      }
+    }
   });
 }
 
@@ -1165,16 +1201,6 @@ async function fetchBalance() {
       const wcBal = document.querySelector('.wc-bal');
       if (wcBal) {
         wcBal.textContent = '₹' + Number(data.balancePaise / 100)
-          .toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      }
-      const wcDep = document.querySelector('.wc-dep');
-      if (wcDep) {
-        wcDep.textContent = '₹' + Number((data.depositBalancePaise || 0) / 100)
-          .toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      }
-      const wcWin = document.querySelector('.wc-win');
-      if (wcWin) {
-        wcWin.textContent = '₹' + Number((data.winningBalancePaise || 0) / 100)
           .toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       }
     }

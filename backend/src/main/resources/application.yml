@@ -54,7 +54,7 @@ app:
   game:
     betting-phase-seconds: 15
     spinning-phase-seconds: 7
-    result-display-seconds: 3
+    result-display-seconds: 4
     multiplier: 2.00
   websocket:
     allowed-origins: ${WS_ALLOWED_ORIGIN:http://localhost:*}

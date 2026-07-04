@@ -78,9 +78,9 @@ public class UserController {
 
         // Block deletion if user has pending bets or positive balance
         Wallet wallet = walletRepository.findByUserId(user.getId()).orElse(null);
-        if (wallet != null && (wallet.getBalancePaise() > 0 || wallet.getDepositBalancePaise() > 0 || wallet.getWinningBalancePaise() > 0)) {
+        if (wallet != null && wallet.getBalancePaise() > 0) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(
-                Map.of("error", "Cannot delete account when balance (winning + deposited amount) is greater than zero. Please withdraw or use your funds first.")
+                Map.of("error", "Cannot delete account when balance is greater than zero. Please withdraw or use your funds first.")
             );
         }
 

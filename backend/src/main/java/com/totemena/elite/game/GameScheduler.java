@@ -34,7 +34,7 @@ public class GameScheduler {
     @Value("${app.game.spinning-phase-seconds:7}")
     private int spinningPhaseSeconds;
     
-    @Value("${app.game.result-display-seconds:3}")
+    @Value("${app.game.result-display-seconds:4}")
     private int resultDisplaySeconds;
     
     @Value("${app.game.multiplier:2.00}")
@@ -106,7 +106,7 @@ public class GameScheduler {
                 finishRound();
                 return;
             }
-        } else if ("FINISHED".equals(cachedPhase) && elapsedMs >= 2500L) {
+        } else if ("FINISHED".equals(cachedPhase) && elapsedMs >= resultDisplaySeconds * 1000L) {
             clearCacheAndRedis();
             startNewRound();
             return;
