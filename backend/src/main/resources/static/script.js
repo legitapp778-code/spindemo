@@ -619,7 +619,13 @@ async function placeBet(bird) {
 
   const amt = STATE.panelBetAmounts[bird];
   if (!amt || isNaN(amt) || !Number.isInteger(Number(amt)) || amt <= 0) {
-    return showToast('❌ Invalid amount! Only whole numbers are allowed (no letters or special symbols).');
+    return showToast(' Invalid amount! Only whole numbers are allowed (no letters or special symbols).');
+  }
+  if (amt < 100) {
+    return showToast('Minimum bet amount is ₹100!');
+  }
+  if (amt > 1000) {
+    return showToast('Maximum bet amount is ₹1000!');
   }
 
   const diffPaise = (amt - STATE.bets[bird].amount) * 100;
@@ -1038,9 +1044,9 @@ function stopSpinPhaseAndReveal() {
         // Show sleek toast notification instead of large popup modal
         if (anyBet) {
           if (totalWonPaise > 0) {
-            showToast(`🎉 You won ₹${fmtCur(totalWonPaise / 100)}!`);
+            showToast(`You won ₹${fmtCur(totalWonPaise / 100)}!`);
           } else {
-            showToast(`😔 You lost ₹${fmtCur(STATE.bets.tota.amount + STATE.bets.mena.amount)}`);
+            showToast(`You lost ₹${fmtCur(STATE.bets.tota.amount + STATE.bets.mena.amount)}`);
           }
         }
 
